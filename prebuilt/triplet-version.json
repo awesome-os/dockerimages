@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "repo": "awesome-os/dockerimages",
+  "triplet": "0.0.0-t9aaea207.582b30c7.e65a9079.0",
+  "legacyTag": "v11-oci-latest",
+  "commit": "dbfea97aa1c8e4a72e9a9e161cf2d88c5f5f5cbf"
+}
