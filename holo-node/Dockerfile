@@ -82,11 +82,11 @@ RUN set -eux; \
       ln -sf coreutils "/rootfs/bin/${cmd}"; \
     done; \
     cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ca-certificates.crt; \
-    MANIFEST_JSON="$(curl -fsSL "${HOLO_V11_MANIFEST_URL}")"; \
+    MANIFEST_JSON="$(curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HOLO_V11_MANIFEST_URL}")"; \
     ENTRY="$(printf '%s' "${MANIFEST_JSON}" | jq -er --arg f "holo-pm-linux-${HOLO_ARCH}" '[.dependencies[] | select(.filename == $f)][0]')"; \
     HOLO_URL="$(printf '%s' "${ENTRY}" | jq -r '.downloadUrl')"; \
     HOLO_SHA512="$(printf '%s' "${ENTRY}" | jq -r '.sha512')"; \
-    curl -fsSL "${HOLO_URL}" -o /rootfs/bin/holo-pm; \
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HOLO_URL}" -o /rootfs/bin/holo-pm; \
     printf '%s  %s\n' "${HOLO_SHA512}" /rootfs/bin/holo-pm | sha512sum -c -; \
     chmod 0755 /rootfs/bin/holo-pm; \
     LAUNCHER_URL="https://github.com/awesome-os/node/releases/download/${NODE_LAUNCHER_VERSION}/node-linux-${NODE_ARCH}"; \

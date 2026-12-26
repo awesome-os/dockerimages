@@ -12,23 +12,23 @@ RUN set -eux; \
       *) echo "Unsupported TARGETARCH: ${TARGETARCH:-unset}" >&2; exit 1 ;; \
     esac; \
     apk add --no-cache ca-certificates curl jq; \
-    MANIFEST_JSON="$(curl -fsSL "${HOLO_V11_MANIFEST_URL}")"; \
+    MANIFEST_JSON="$(curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HOLO_V11_MANIFEST_URL}")"; \
     BIN_ENTRY="$(printf '%s' "${MANIFEST_JSON}" | jq -er --arg f "holo-pm-linux-${HOLO_ARCH}" '[.dependencies[] | select(.filename == $f)][0]')"; \
     BIN_URL="$(printf '%s' "${BIN_ENTRY}" | jq -r '.downloadUrl')"; \
     BIN_SHA512="$(printf '%s' "${BIN_ENTRY}" | jq -r '.sha512')"; \
-    curl -fsSL "${BIN_URL}" -o /tmp/holo-pm; \
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${BIN_URL}" -o /tmp/holo-pm; \
     printf '%s  %s\n' "${BIN_SHA512}" /tmp/holo-pm | sha512sum -c -; \
     chmod 0755 /tmp/holo-pm; \
     LIB_ENTRY="$(printf '%s' "${MANIFEST_JSON}" | jq -er --arg f "libholo-pm-linux-${HOLO_ARCH}.so" '[.dependencies[] | select(.filename == $f)][0]')"; \
     LIB_URL="$(printf '%s' "${LIB_ENTRY}" | jq -r '.downloadUrl')"; \
     LIB_SHA512="$(printf '%s' "${LIB_ENTRY}" | jq -r '.sha512')"; \
-    curl -fsSL "${LIB_URL}" -o /tmp/libholo-pm.so; \
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${LIB_URL}" -o /tmp/libholo-pm.so; \
     printf '%s  %s\n' "${LIB_SHA512}" /tmp/libholo-pm.so | sha512sum -c -; \
     chmod 0755 /tmp/libholo-pm.so; \
     HDR_ENTRY="$(printf '%s' "${MANIFEST_JSON}" | jq -er '[.dependencies[] | select(.filename == "libholo_pm.h")][0]')"; \
     HDR_URL="$(printf '%s' "${HDR_ENTRY}" | jq -r '.downloadUrl')"; \
     HDR_SHA512="$(printf '%s' "${HDR_ENTRY}" | jq -r '.sha512')"; \
-    curl -fsSL "${HDR_URL}" -o /tmp/libholo_pm.h; \
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HDR_URL}" -o /tmp/libholo_pm.h; \
     printf '%s  %s\n' "${HDR_SHA512}" /tmp/libholo_pm.h | sha512sum -c -; \
     chmod 0644 /tmp/libholo_pm.h
 

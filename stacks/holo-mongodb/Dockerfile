@@ -12,11 +12,11 @@ RUN set -eux; \
       *) echo "Unsupported TARGETARCH: ${TARGETARCH:-unset}" >&2; exit 1 ;; \
     esac; \
     apk add --no-cache ca-certificates curl jq; \
-    MANIFEST_JSON="$(curl -fsSL "${HOLO_V11_MANIFEST_URL}")"; \
+    MANIFEST_JSON="$(curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HOLO_V11_MANIFEST_URL}")"; \
     ENTRY="$(printf '%s' "${MANIFEST_JSON}" | jq -er --arg f "holo-pm-linux-${HOLO_ARCH}" '[.dependencies[] | select(.filename == $f)][0]')"; \
     HOLO_URL="$(printf '%s' "${ENTRY}" | jq -r '.downloadUrl')"; \
     HOLO_SHA512="$(printf '%s' "${ENTRY}" | jq -r '.sha512')"; \
-    curl -fsSL "${HOLO_URL}" -o /tmp/holo-pm; \
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors "${HOLO_URL}" -o /tmp/holo-pm; \
     printf '%s  %s\n' "${HOLO_SHA512}" /tmp/holo-pm | sha512sum -c -; \
     chmod 0755 /tmp/holo-pm
 
